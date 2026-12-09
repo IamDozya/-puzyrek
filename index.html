@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Простой офлайн-планировщик задач по четырём приоритетам">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Пузырёк — задачи</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--text:#edf3ff;--muted:#9aabc4;--line:#2b3a52;--red:#f16b70;--blue:#6da7ff;--amber:#f3b64d;--gray:#a6b2c5;--green:#55d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17243a 0,#0b1220 55%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#77c8ff,#6484ff);display:grid;place-items:center;color:#071323;font-size:25px;font-weight:900;box-shadow:0 8px 25px #527fff44}
+h1{font-size:24px;margin:0;letter-spacing:-.5px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+button{border:0;border-radius:13px;padding:11px 15px;font:600 14px inherit;cursor:pointer;color:var(--text);background:var(--panel2)}button:active{transform:scale(.98)}.add{background:#6d91ff;color:#071323;font-weight:800}
+.next{background:linear-gradient(120deg,#1d3b42,#183044);border:1px solid #2b655d;border-radius:20px;padding:17px;margin-bottom:18px}
+.eyebrow{font-size:11px;letter-spacing:1.1px;font-weight:800;color:#86dfc0}.nextrow{display:flex;align-items:center;gap:12px;margin-top:8px}.arrow{font-size:28px;color:var(--green)}.nexttitle{font-size:18px;font-weight:800;overflow-wrap:anywhere}.nextmeta{font-size:12px;color:#b8d2d0;margin:5px 0 0 41px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.sectionhead h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quad{border:1px solid var(--line);border-radius:18px;padding:13px;min-height:145px;background:#121d2d}
+.quad.red{border-color:#713c49;background:linear-gradient(150deg,#2b1b2a,#151e2d)}.quad.blue{border-color:#304d77;background:linear-gradient(150deg,#192b45,#151e2d)}.quad.amber{border-color:#72552e;background:linear-gradient(150deg,#30291d,#151e2d)}.quad.gray{border-color:#465164;background:linear-gradient(150deg,#242c39,#151e2d)}
+.qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.qname{font-size:13px;font-weight:750;line-height:1.25}.count{font-size:21px;font-weight:850}.qhint{font-size:11px;color:var(--muted);margin-top:3px}
+.tasklist{display:grid;gap:7px;margin-top:12px}.task{background:#0c1523aa;border:1px solid #ffffff12;border-radius:12px;padding:9px;display:flex;align-items:center;gap:8px}.task.done{opacity:.55}.task.done .taskname{text-decoration:line-through}.check{width:21px;height:21px;flex:0 0 21px;border:1.5px solid #8292a9;border-radius:7px;background:transparent;padding:0}.taskname{font-size:13px;flex:1;overflow-wrap:anywhere}.taskactions{display:flex;gap:3px}.tiny{padding:5px 7px;background:transparent;color:var(--muted);font-size:13px}
+.empty{font-size:12px;color:#8191a8;padding:5px 0}
+.tabs{display:flex;gap:8px;margin:18px 0 10px}.tab{flex:1}.tab.active{background:#dbe7ff;color:#14213a}
+.history{display:none}.history.show{display:block}.history .task{margin-bottom:7px}
+footer{color:#7788a1;font-size:11px;text-align:center;margin-top:24px}
+dialog{width:min(92vw,440px);border:1px solid var(--line);border-radius:20px;background:#111c2d;color:var(--text);padding:20px;box-shadow:0 25px 80px #0009}
+dialog::backdrop{background:#020713bb}.formtitle{font-size:19px;font-weight:800;margin:0 0 15px}label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}input,select,textarea{width:100%;border:1px solid var(--line);background:#0b1422;color:var(--text);padding:12px;border-radius:11px;font:inherit}textarea{resize:vertical;min-height:75px}.formbuttons{display:flex;gap:8px;margin-top:18px}.formbuttons button{flex:1}.primary{background:#7897ff;color:#071323;font-weight:800}.danger{color:#ff9a9e}
+@media(max-width:420px){.app{padding:16px 12px 36px}.grid{gap:8px}.quad{padding:10px;min-height:135px}.qname{font-size:12px}.count{font-size:19px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main class="app">
+ <header class="top">
+  <div class="brand"><div class="logo">↗</div><div><h1>Пузырёк</h1><div class="sub">Задачи без лишней суеты</div></div></div>
+  <button class="add" id="addBtn">＋ Задача</button>
+ </header>
+ <section class="next" aria-live="polite">
+  <div class="eyebrow">ЧТО ДЕЛАТЬ ДАЛЬШЕ</div>
+  <div class="nextrow"><span class="arrow">➜</span><div class="nexttitle" id="nextTitle">Пока задач нет</div></div>
+  <div class="nextmeta" id="nextMeta">Добавь первую задачу — я подскажу следующий шаг.</div>
+ </section>
+ <div class="sectionhead"><h2>Мои приоритеты</h2><span class="muted" id="totalCount">0 активных</span></div>
+ <section class="grid" id="grid">
+  <article class="quad red" data-level="urgent-important"><div class="qhead"><div><div class="qname">🔴 Срочное и важное</div><div class="qhint">Сделать сейчас</div></div><div class="count" id="count-urgent-important">0</div></div><div class="tasklist" id="list-urgent-important"></div></article>
+  <article class="quad blue" data-level="important"><div class="qhead"><div><div class="qname">🔵 Не срочное, но важное</div><div class="qhint">Запланировать</div></div><div class="count" id="count-important">0</div></div><div class="tasklist" id="list-important"></div></article>
+  <article class="quad amber" data-level="urgent"><div class="qhead"><div><div class="qname">🟠 Срочное, но не важное</div><div class="qhint">По возможности поручить</div></div><div class="count" id="count-urgent">0</div></div><div class="tasklist" id="list-urgent"></div></article>
+  <article class="quad gray" data-level="neither"><div class="qhead"><div><div class="qname">⚪ Не срочное и не важное</div><div class="qhint">Оставить на потом</div></div><div class="count" id="count-neither">0</div></div><div class="tasklist" id="list-neither"></div></article>
+ </section>
+ <div class="tabs"><button class="tab active" id="activeTab">Активные</button><button class="tab" id="historyTab">Выполненные <span id="doneCount">0</span></button></div>
+ <section class="history" id="history"><div id="historyList"></div><button id="clearHistory" class="tiny danger">Очистить историю</button></section>
+ <footer>Все задачи хранятся на этом устройстве. Интернет не нужен.</footer>
+</main>
+<dialog id="taskDialog">
+ <form id="taskForm">
+  <h2 class="formtitle" id="dialogTitle">Новая задача</h2>
+  <input type="hidden" id="taskId">
+  <label for="taskName">Что нужно сделать?</label><input id="taskName" maxlength="120" placeholder="Например: сделать домашнее задание" required>
+  <label for="taskLevel">Приоритет</label>
+  <select id="taskLevel">
+   <option value="urgent-important">Срочное и важное</option><option value="important">Не срочное, но важное</option><option value="urgent">Срочное, но не важное</option><option value="neither">Не срочное и не важное</option>
+  </select>
+  <label for="taskNote">Заметка (необязательно)</label><textarea id="taskNote" maxlength="400" placeholder="Подробности, ссылка, что не забыть..."></textarea>
+  <div class="formbuttons"><button type="button" id="cancelBtn">Отмена</button><button class="primary" type="submit">Сохранить</button></div>
+  <button type="button" id="deleteBtn" class="tiny danger" style="display:none;margin-top:10px">Удалить задачу</button>
+ </form>
+</dialog>
+<script>
+const KEY='puzyrek.tasks.v1';
+const levels=['urgent-important','important','urgent','neither'];
+const labels={'urgent-important':'Срочное и важное','important':'Не срочное, но важное','urgent':'Срочное, но не важное','neither':'Не срочное и не важное'};
+let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(tasks))tasks=[]}catch(e){tasks=[]}
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(tasks));render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ const active=tasks.filter(t=>!t.done),done=tasks.filter(t=>t.done);
+ $('totalCount').textContent=active.length+' активных';$('doneCount').textContent=done.length;
+ levels.forEach(level=>{
+  const arr=active.filter(t=>t.level===level);$('count-'+level).textContent=arr.length;
+  $('list-'+level).innerHTML=arr.length?arr.map(t=>`<div class="task"><button class="check" title="Выполнить" data-action="done" data-id="${t.id}"></button><span class="taskname" data-action="edit" data-id="${t.id}" style="cursor:pointer">${esc(t.name)}</span><button class="tiny" title="Изменить" data-action="edit" data-id="${t.id}">⋯</button></div>`).join(''):'<div class="empty">Пока пусто</div>';
+ });
+ const next=active.find(t=>t.level==='urgent-important')||active.find(t=>t.level==='important')||active.find(t=>t.level==='urgent')||active.find(t=>t.level==='neither');
+ $('nextTitle').textContent=next?next.name:'Пока задач нет';
+ $('nextMeta').textContent=next?labels[next.level]+(next.note?' · Есть заметка':''):'Добавь первую задачу — я подскажу следующий шаг.';
+ $('historyList').innerHTML=done.length?done.slice().reverse().map(t=>`<div class="task done"><span class="taskname">${esc(t.name)}</span><button class="tiny" data-action="restore" data-id="${t.id}" title="Вернуть">↶</button><button class="tiny danger" data-action="remove" data-id="${t.id}" title="Удалить">×</button></div>`).join(''):'<div class="empty">Выполненных задач пока нет.</div>';
+}
+function openTask(t){
+ $('taskForm').reset();$('taskId').value=t?.id||'';$('dialogTitle').textContent=t?'Изменить задачу':'Новая задача';
+ $('taskName').value=t?.name||'';$('taskLevel').value=t?.level||levels[0];$('taskNote').value=t?.note||'';
+ $('deleteBtn').style.display=t?'block':'none';$('taskDialog').showModal();$('taskName').focus();
+}
+$('addBtn').onclick=()=>openTask(null);$('cancelBtn').onclick=()=>$('taskDialog').close();
+$('taskForm').onsubmit=e=>{e.preventDefault();const id=$('taskId').value;const item={id:id||String(Date.now())+Math.random().toString(16).slice(2),name:$('taskName').value.trim(),level:$('taskLevel').value,note:$('taskNote').value.trim(),done:false};if(!item.name)return;
+ if(id){const old=tasks.find(t=>t.id===id);if(old)Object.assign(old,item,{done:old.done})}else tasks.push(item);
+ $('taskDialog').close();save()};
+$('deleteBtn').onclick=()=>{const id=$('taskId').value;tasks=tasks.filter(t=>t.id!==id);$('taskDialog').close();save()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const t=tasks.find(x=>x.id===b.dataset.id);if(!t)return;
+ if(b.dataset.action==='done'){t.done=true;t.completedAt=Date.now();save()}
+ if(b.dataset.action==='edit')openTask(t);
+ if(b.dataset.action==='restore'){t.done=false;delete t.completedAt;save()}
+ if(b.dataset.action==='remove'){tasks=tasks.filter(x=>x.id!==t.id);save()}
+});
+$('activeTab').onclick=()=>{$('history').classList.remove('show');$('activeTab').classList.add('active');$('historyTab').classList.remove('active');$('grid').style.display='grid';document.querySelector('.sectionhead').style.display='flex'};
+$('historyTab').onclick=()=>{$('history').classList.add('show');$('activeTab').classList.remove('active');$('historyTab').classList.add('active');$('grid').style.display='none';document.querySelector('.sectionhead').style.display='none'};
+$('clearHistory').onclick=()=>{if(confirm('Удалить все выполненные задачи?')){tasks=tasks.filter(t=>!t.done);save()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
